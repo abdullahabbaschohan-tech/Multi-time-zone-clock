@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Timezone Digital Clock</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Light Mode */
+            --light-bg-primary: #ffffff;
+            --light-bg-secondary: #f6f9fc;
+            --light-bg-tertiary: #eff3f8;
+            --light-text-primary: #0f172a;
+            --light-text-secondary: #475569;
+            --light-text-tertiary: #94a3b8;
+            --light-border: #e2e8f0;
+
+            /* Dark Mode */
+            --dark-bg-primary: #0a0e27;
+            --dark-bg-secondary: #111827;
+            --dark-bg-tertiary: #1f2937;
+            --dark-text-primary: #f1f5f9;
+            --dark-text-secondary: #cbd5e1;
+            --dark-text-tertiary: #64748b;
+            --dark-border: #334155;
+
+            /* Brand Colors */
+            --brand-primary: #10b981;
+            --brand-secondary: #059669;
+            --accent-blue: #0ea5e9;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --accent-red: #ef4444;
+            --accent-cyan: #06b6d4;
+
+            /* Shadows */
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        :root:not([data-theme="dark"]) {
+            --bg-primary: var(--light-bg-primary);
+            --bg-secondary: var(--light-bg-secondary);
+            --bg-tertiary: var(--light-bg-tertiary);
+            --text-primary: var(--light-text-primary);
+            --text-secondary: var(--light-text-secondary);
+            --text-tertiary: var(--light-text-tertiary);
+            --border-color: var(--light-border);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: var(--dark-bg-primary);
+            --bg-secondary: var(--dark-bg-secondary);
+            --bg-tertiary: var(--dark-bg-tertiary);
+            --text-primary: var(--dark-text-primary);
+            --text-secondary: var(--dark-text-secondary);
+            --text-tertiary: var(--dark-text-tertiary);
+            --border-color: var(--dark-border);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* ========== HEADER ========== */
+        header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-xs);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .theme-toggle {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+            border: 1.5px solid var(--border-color);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* ========== MAIN CONTAINER ========== */
+        .main-container {
+            padding: 2rem 0;
+            min-height: calc(100vh - 80px);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        /* ========== MASTER CLOCK ========== */
+        .master-clock-section {
+            margin-bottom: 3rem;
+        }
+
+        .master-clock-card {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%);
+            border: 1.5px solid var(--border-color);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .master-clock-card::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08), transparent);
+            top: -100px;
+            left: -100px;
+            pointer-events: none;
+        }
+
+        .master-clock-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .clock-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .digital-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(3rem, 10vw, 5rem);
+            font-weight: 700;
+            color: var(--brand-primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            letter-spacing: -2px;
+        }
+
+        .digital-time.blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.7; }
+        }
+
+        .clock-details {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ========== TIMEZONE GRID ========== */
+        .timezone-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--brand-primary);
+        }
+
+        .timezone-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .timezone-card {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timezone-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-6px);
+            border-color: var(--brand-primary);
+        }
+
+        .timezone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .timezone-card:hover::before {
+            left: 100%;
+        }
+
+        .timezone-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .timezone-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .timezone-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timezone-code {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timezone-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timezone-badge.utc { background-color: rgba(99, 102, 241, 0.2); color: var(--accent-blue); }
+        .timezone-badge.east { background-color: rgba(16, 185, 129, 0.2); color: var(--brand-primary); }
+        .timezone-badge.west { background-color: rgba(249, 115, 22, 0.2); color: var(--accent-orange); }
+        .timezone-badge.asia { background-color: rgba(168, 85, 247, 0.2); color: var(--accent-purple); }
+
+        .timezone-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--brand-primary);
+            line-height: 1;
+            margin-bottom: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timezone-date {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timezone-offset {
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            display: inline-block;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== CONTROLS ========== */
+        .controls-section {
+            margin-bottom: 3rem;
+        }
+
+        .control-card {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary-custom:hover {
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .format-toggle {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .format-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .format-btn.active {
+            background: var(--brand-primary);
+            color: white;
+            border-color: var(--brand-primary);
+        }
+
+        /* ========== FOOTER ========== */
+        footer {
+            background: var(--bg-primary);
+            border-top: 1.5px solid var(--border-color);
+            padding: 2rem 0;
+            margin-top: 4rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .master-clock-card {
+                padding: 2rem 1rem;
+            }
+
+            .digital-time {
+                font-size: clamp(2rem, 8vw, 3rem);
+            }
+
+            .timezone-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .clock-details {
+                gap: 1rem;
+            }
+
+            .page-header {
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--brand-primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--brand-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container py-3">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-clock"></i> Digital Clock
+                </a>
+                <span class="ms-auto">
+                    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+                        <i class="fas fa-sun"></i>
+                    </button>
+                </span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-globe"></i> Multi-Timezone Digital Clock
+                </h1>
+                <p class="page-subtitle">
+                    Stay synchronized with time zones across the world
+                </p>
+            </div>
+
+            <!-- Master Clock -->
+            <div class="master-clock-section">
+                <div class="master-clock-card">
+                    <div class="master-clock-content">
+                        <div class="clock-label">Your Local Time (UTC+4:00)</div>
+                        <div class="digital-time blink" id="masterClock">00:00:00</div>
+                        
+                        <div class="clock-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Date</div>
+                                <div class="detail-value" id="masterDate">Monday, Jan 01</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Day of Year</div>
+                                <div class="detail-value" id="dayOfYear">001</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Week Number</div>
+                                <div class="detail-value" id="weekNumber">01</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section">
+                <div class="control-card">
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="fas fa-clock"></i> Time Format
+                        </label>
+                        <div class="format-toggle">
+                            <button class="format-btn active" onclick="setTimeFormat('12')">12 Hour</button>
+                            <button class="format-btn" onclick="setTimeFormat('24')">24 Hour</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timezone Grid -->
+            <div class="timezone-section">
+                <h2 class="section-title">
+                    <i class="fas fa-map"></i> World Timezones
+                </h2>
+                <div class="timezone-grid" id="timezoneGrid">
+                    <!-- Timezone cards will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2025 Digital Clock. Built with <i class="fas fa-heart" style="color: #ef4444;"></i> for accurate time tracking worldwide.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script>
+        // Timezone Data
+        const timezones = [
+            { name: 'London', code: 'Europe/London', badge: 'utc', offset: '+0:00' },
+            { name: 'Dubai', code: 'Asia/Dubai', badge: 'east', offset: '+4:00' },
+            { name: 'Tokyo', code: 'Asia/Tokyo', badge: 'asia', offset: '+9:00' },
+            { name: 'Sydney', code: 'Australia/Sydney', badge: 'east', offset: '+10:00' },
+            { name: 'New York', code: 'America/New_York', badge: 'west', offset: '-5:00' },
+            { name: 'Los Angeles', code: 'America/Los_Angeles', badge: 'west', offset: '-8:00' },
+            { name: 'Singapore', code: 'Asia/Singapore', badge: 'asia', offset: '+8:00' },
+            { name: 'Hong Kong', code: 'Asia/Hong_Kong', badge: 'asia', offset: '+8:00' },
+            { name: 'Bangkok', code: 'Asia/Bangkok', badge: 'asia', offset: '+7:00' },
+            { name: 'Mumbai', code: 'Asia/Kolkata', badge: 'asia', offset: '+5:30' },
+            { name: 'São Paulo', code: 'America/Sao_Paulo', badge: 'west', offset: '-3:00' },
+            { name: 'Moscow', code: 'Europe/Moscow', badge: 'utc', offset: '+3:00' }
+        ];
+
+        let timeFormat = '12'; // Default to 12-hour format
+
+        // Initialize clock on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            renderTimezoneCards();
+            updateClocks();
+            setInterval(updateClocks, 1000);
+        });
+
+        // Theme Toggle
+        function initializeTheme() {
+            const html = document.documentElement;
+            const themeToggle = document.getElementById('themeToggle');
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            
+            setTheme(savedTheme);
+            
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = html.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+            });
+        }
+
+        function setTheme(theme) {
+            const html = document.documentElement;
+            const themeToggle = document.getElementById('themeToggle');
+            
+            if (theme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.removeAttribute('data-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Set Time Format
+        function setTimeFormat(format) {
+            timeFormat = format;
+            
+            // Update active button
+            document.querySelectorAll('.format-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update clocks
+            updateClocks();
+        }
+
+        // Format time based on selected format
+        function formatTime(date) {
+            let hours = date.getHours();
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            let period = '';
+
+            if (timeFormat === '12') {
+                period = hours >= 12 ? ' PM' : ' AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12;
+            }
+
+            const formattedHours = String(hours).padStart(2, '0');
+            return `${formattedHours}:${minutes}:${seconds}${period}`;
+        }
+
+        // Format date
+        function formatDate(date) {
+            const options = { weekday: 'long', month: 'short', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // Get day of year
+        function getDayOfYear(date) {
+            const start = new Date(date.getFullYear(), 0, 0);
+            const diff = date - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            return Math.floor(diff / oneDay);
+        }
+
+        // Get week number
+        function getWeekNumber(date) {
+            const firstDay = new Date(date.getFullYear(), 0, 1);
+            const pastDaysOfYear = (date - firstDay) / 86400000;
+            return Math.ceil((pastDaysOfYear + firstDay.getDay() + 1) / 7);
+        }
+
+        // Update all clocks
+        function updateClocks() {
+            const now = new Date();
+
+            // Update master clock (Dubai time - UTC+4)
+            const dubaTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Dubai' }));
+            document.getElementById('masterClock').textContent = formatTime(dubaTime);
+            document.getElementById('masterDate').textContent = formatDate(dubaTime);
+            document.getElementById('dayOfYear').textContent = String(getDayOfYear(dubaTime)).padStart(3, '0');
+            document.getElementById('weekNumber').textContent = String(getWeekNumber(dubaTime)).padStart(2, '0');
+
+            // Update timezone cards
+            timezones.forEach(tz => {
+                const timeElement = document.getElementById(`time-${tz.code}`);
+                const dateElement = document.getElementById(`date-${tz.code}`);
+                
+                if (timeElement && dateElement) {
+                    const tzTime = new Date(now.toLocaleString('en-US', { timeZone: tz.code }));
+                    timeElement.textContent = formatTime(tzTime);
+                    dateElement.textContent = formatDate(tzTime);
+                }
+            });
+        }
+
+        // Render timezone cards
+        function renderTimezoneCards() {
+            const grid = document.getElementById('timezoneGrid');
+            grid.innerHTML = '';
+
+            timezones.forEach(tz => {
+                const card = document.createElement('div');
+                card.className = 'timezone-card';
+                card.innerHTML = `
+                    <div class="timezone-header">
+                        <div class="timezone-info">
+                            <div class="timezone-name">${tz.name}</div>
+                            <div class="timezone-code">${tz.code}</div>
+                        </div>
+                        <div class="timezone-badge ${tz.badge}">
+                            <i class="fas fa-map-pin"></i>
+                        </div>
+                    </div>
+                    <div class="timezone-time" id="time-${tz.code}">00:00:00</div>
+                    <div class="timezone-date" id="date-${tz.code}">Monday, Jan 01</div>
+                    <div class="timezone-offset">${tz.offset}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Copy time to clipboard
+        function copyTime(element) {
+            const text = element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = element.textContent;
+                element.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    element.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Update clocks immediately on load
+        updateClocks();
+    </script>
+</body>
+</html>
